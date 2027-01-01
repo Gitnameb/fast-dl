@@ -1,6 +1,36 @@
-<!doctype html>
-<html>
-  <body>
-    <p>Custom files server =) </p>
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Custom files of a Left 4 Dead 2 server, free and with credit to those who made them.">
+<title>Custom files · Left 4 Dead 2</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23c8402f'/%3E%3Cpath d='M12 5v10m-4-4 4 4 4-4M7 19h10' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="top"><span class="sign" data-text="sign"></span><button id="language" type="button"></button></div>
+    <h1 data-text="title"></h1>
+    <p class="lead" data-text="lead"></p>
+    <p class="status" id="status"></p>
+    <p class="facts" id="facts"></p>
+  </header>
+  <section>
+    <h2 data-text="has"></h2>
+    <div id="filters" role="group"></div>
+    <ul id="items"></ul>
+  </section>
+  <section class="two">
+    <div><h2 data-text="creditsTitle"></h2><p data-text="credits1"></p><p data-text="credits2"></p><p data-text="credits3"></p><a class="button" href="https://github.com/Gitnameb/fast-dl/issues/new" rel="noopener noreferrer" data-text="contact"></a></div>
+    <div><h2 data-text="helpTitle"></h2><p data-text="help1"></p><pre>cl_allowdownload 1
+cl_downloadfilter all</pre><p data-text="help2"></p></div>
+  </section>
+  <footer data-text="footer"></footer>
+  <noscript>This page needs JavaScript to show the list. The files are free, and belong to those who made them.</noscript>
+</main>
+<script src="content.js"></script>
+<script src="page.js"></script>
+</body>
 </html>

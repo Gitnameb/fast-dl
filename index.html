@@ -11,24 +11,24 @@
 <body>
 <main>
   <header>
-    <div class="top"><span class="sign" data-text="sign"></span><button id="language" type="button"></button></div>
+    <div class="top"><span class="sign">Left 4 Dead 2</span><button id="language" type="button"></button></div>
     <h1 data-text="title"></h1>
     <p class="lead" data-text="lead"></p>
     <p class="status" id="status"></p>
-    <p class="facts" id="facts"></p>
   </header>
   <section>
-    <h2 data-text="has"></h2>
-    <div id="filters" role="group"></div>
-    <ul id="items"></ul>
+    <h2 data-text="creditsTitle"></h2>
+    <p data-text="credits1"></p>
+    <p data-text="credits2"></p>
+    <p data-text="credits3"></p>
+    <a class="button" href="https://github.com/Gitnameb/fast-dl/issues/new" rel="noopener noreferrer" data-text="contact"></a>
   </section>
-  <section class="two">
-    <div><h2 data-text="creditsTitle"></h2><p data-text="credits1"></p><p data-text="credits2"></p><p data-text="credits3"></p><a class="button" href="https://github.com/Gitnameb/fast-dl/issues/new" rel="noopener noreferrer" data-text="contact"></a></div>
-    <div><h2 data-text="helpTitle"></h2><p data-text="help1"></p><pre>cl_allowdownload 1
-cl_downloadfilter all</pre><p data-text="help2"></p></div>
+  <section id="thanks" hidden>
+    <h2 data-text="thanks"></h2>
+    <ul id="authors"></ul>
   </section>
   <footer data-text="footer"></footer>
-  <noscript>This page needs JavaScript to show the list. The files are free, and belong to those who made them.</noscript>
+  <noscript>Files for my server. They are free, and belong to those who made them.</noscript>
 </main>
 <script src="content.js"></script>
 <script src="page.js"></script>

@@ -1,6 +1,6 @@
 # fast-dl
 
-Los archivos que descarga el juego al entrar a mi servidor de **Left 4 Dead 2**. La lista está en **https://gitnameb.github.io/fast-dl/**
+Los archivos que descarga el juego al entrar a mi servidor de **Left 4 Dead 2**. La página: **https://gitnameb.github.io/fast-dl/**
 
 ## De quién son · Whose they are
 
@@ -19,12 +19,12 @@ Antes de subirlo, mira en la página del autor si permite volver a publicarlo; s
     ./fastdl.py add CARPETA --name "Jinx" --kind character --from "League of Legends" --author "Quién lo hizo" --link https://...
     git add -A && git commit -m "Add Jinx" && git push
 
-Lo comprime, lo pone en su sitio, lo añade a la página y avisa si falta alguna textura. `--kind` puede ser `character`, `animation`, `sound`, `map` u `other`.
+Lo comprime, lo pone en su sitio, lo apunta en `content.js` y avisa si falta alguna textura. `--kind` puede ser `character`, `animation`, `sound`, `map` u `other`.
 
 | Orden | Para qué |
 |---|---|
 | `./fastdl.py check` | Busca archivos dañados, texturas que faltan y lo que no tiene autor |
-| `./fastdl.py credit jinx --author "Nombre" --link https://...` | Pone el autor de algo que ya está |
+| `./fastdl.py credit jinx --author "Nombre" --link https://...` | Pone el autor de algo que ya está; sale en la página |
 | `./fastdl.py list jinx` | Sus archivos, para la lista de descargas del servidor |
 
 ## En el servidor

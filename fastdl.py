@@ -7,7 +7,7 @@
     ./fastdl.py list ID
 
 FOLDER is the mod already unpacked, with materials/, models/ or sound/ inside. Its files are compressed and go in left4dead2/; the original
-ones are not touched. ID is the one in content.js, the list that the page shows.
+ones are not touched. ID is the one in content.js. The page only shows the authors.
 """
 import argparse
 import bz2

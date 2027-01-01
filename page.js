@@ -1,26 +1,29 @@
-// It tells nothing that changes with each file. The authors are in content.js, which fastdl.py writes, and show once they are known.
+// It names no game and no server, so a fork can use it as it is: the links go to the repository that it is in.
+// The authors are in content.js, which fastdl.py writes, and show once they are known.
 "use strict";
 
 const TEXTS = {
   en: {
-    other: "Español", title: "The custom files of my server", lead: "The game downloads them by itself when you join. There is nothing to install.",
-    resting: "The server is resting for now. It will come back.",
-    creditsTitle: "Made by others", credits1: "I did not make these files. They were made by other people, who shared them in public, and they belong to them.",
-    credits2: "Here they are only for playing on my server. It is free: I do not sell them and I do not charge for using them.",
-    credits3: "If something is yours and you want your name on it, another link, or to have it taken down, tell me and I will do it.", contact: "Tell me about a file",
-    thanks: "Thanks to", footer: "A fan project without profit. It is not affiliated with Valve or with the owners of the characters, whose names and brands belong to them.",
+    other: "Español", lead: "Files that a game downloads by itself when joining a server. Players have nothing to install.",
+    ownTitle: "Make your own", own: "It is free, and works with the servers of Source games.",
+    step1: "Fork the repository and turn on GitHub Pages in its settings.", step2: "Remove the files that it has and add yours.", step3: "Put this in the configuration of your server:", name: "YOUR_NAME", folder: "GAME_FOLDER", code: "See the code and the guide",
+    creditsTitle: "Whose files they are", credits1: "The models, sounds and maps belong to those who made them. Here they are free: they are not sold, and nobody is charged for using them.",
+    credits2: "If something is yours and you want your name on it, another link, or to have it taken down, tell us.", contact: "Tell about a file",
+    footer: "Not affiliated with Valve or with the owners of the games and characters, whose names and brands belong to them.",
   },
   es: {
-    other: "English", title: "Los archivos de mi servidor", lead: "El juego los descarga solo al entrar. No tienes que instalar nada.",
-    resting: "El servidor está en pausa por ahora. Volverá.",
-    creditsTitle: "Hechos por otras personas", credits1: "Yo no hice estos archivos. Los hicieron otras personas, que los compartieron en público, y son suyos.",
-    credits2: "Aquí están solo para jugar en mi servidor. Es gratis: no los vendo ni cobro por usarlos.",
-    credits3: "Si algo es tuyo y quieres que ponga tu nombre, otro enlace o que lo quite, dímelo y lo hago.", contact: "Avisar sobre un archivo",
-    thanks: "Gracias a", footer: "Un proyecto de fans, sin ánimo de lucro. No está afiliado a Valve ni a los dueños de los personajes, cuyos nombres y marcas son suyos.",
+    other: "English", lead: "Archivos que un juego descarga solo al entrar en un servidor. Los jugadores no tienen que instalar nada.",
+    ownTitle: "Haz el tuyo", own: "Es gratis y sirve para los servidores de juegos de Source.",
+    step1: "Haz un fork del repositorio y activa GitHub Pages en sus ajustes.", step2: "Quita los archivos que trae y añade los tuyos.", step3: "Pon esto en la configuración de tu servidor:", name: "TU_NOMBRE", folder: "CARPETA_DEL_JUEGO", code: "Ver el código y la guía",
+    creditsTitle: "De quién son los archivos", credits1: "Los modelos, sonidos y mapas son de quienes los hicieron. Aquí son gratis: no se venden ni se cobra por usarlos.",
+    credits2: "Si algo es tuyo y quieres que aparezca tu nombre, otro enlace o que se quite, avisa.", contact: "Avisar sobre un archivo",
+    footer: "Sin relación con Valve ni con los dueños de los juegos y personajes, cuyos nombres y marcas son suyos.",
   },
 };
-// Whether the server is open. Without players, the page says that it is resting.
-const IS_OPEN = false;
+// NAME.github.io/REPOSITORY/ is github.com/NAME/REPOSITORY. Anywhere else, such as on trying it, the original one.
+const [owner] = location.hostname.split("."), [folder] = location.pathname.split("/").filter(Boolean);
+const isPages = location.hostname.endsWith(".github.io");
+const repository = isPages ? `https://github.com/${owner}/${folder && folder !== "index.html" ? folder : location.hostname}` : "https://github.com/Gitnameb/fast-dl";
 let language = navigator.language?.startsWith("es") ? "es" : "en";
 
 function h(tag, props, ...children) {
@@ -31,14 +34,13 @@ function h(tag, props, ...children) {
 function draw() {
   const t = TEXTS[language], get = id => document.getElementById(id);
   document.documentElement.lang = language;
-  document.title = t.title;
   document.querySelectorAll("[data-text]").forEach(node => node.textContent = t[node.dataset.text]);
+  document.querySelectorAll("[data-link]").forEach(node => node.href = repository + node.dataset.link);
   get("language").textContent = t.other;
-  get("status").textContent = t.resting;
-  get("status").hidden = IS_OPEN;
+  get("server").textContent = `sv_allowdownload 1\nsv_downloadurl "https://${t.name}.github.io/fast-dl/${t.folder}/"`;
   const known = CONTENT.filter(item => item.author);
-  get("thanks").hidden = known.length === 0;
-  get("authors").replaceChildren(...known.map(item => h("li", {}, item.link.startsWith("https://") ? h("a", { href: item.link, rel: "noopener noreferrer" }, item.author) : item.author, ` · ${item.name}`)));
+  get("authors").hidden = known.length === 0;
+  get("authors").replaceChildren(...known.map(item => h("li", {}, item.name, " · ", item.link.startsWith("https://") ? h("a", { href: item.link, rel: "noopener noreferrer" }, item.author) : item.author)));
 }
 document.getElementById("language").onclick = () => { language = language === "es" ? "en" : "es"; draw(); };
 draw();

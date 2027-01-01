@@ -3,32 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Custom files of a Left 4 Dead 2 server, free and with credit to those who made them.">
-<title>Custom files · Left 4 Dead 2</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23c8402f'/%3E%3Cpath d='M12 5v10m-4-4 4 4 4-4M7 19h10' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="A FastDL for servers of Source games, free on GitHub Pages. Fork it to have your own.">
+<title>FastDL</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23e9b53c'/%3E%3Cpath d='M12 5v10m-4-4 4 4 4-4M7 19h10' fill='none' stroke='%2314130f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
   <header>
-    <div class="top"><span class="sign">Left 4 Dead 2</span><button id="language" type="button"></button></div>
-    <h1 data-text="title"></h1>
+    <button id="language" type="button"></button>
+    <h1>FastDL</h1>
     <p class="lead" data-text="lead"></p>
-    <p class="status" id="status"></p>
   </header>
+  <section>
+    <h2 data-text="ownTitle"></h2>
+    <p data-text="own"></p>
+    <ol><li data-text="step1"></li><li data-text="step2"></li><li data-text="step3"></li></ol>
+    <pre id="server"></pre>
+    <a class="button" data-link="" data-text="code"></a>
+  </section>
   <section>
     <h2 data-text="creditsTitle"></h2>
     <p data-text="credits1"></p>
     <p data-text="credits2"></p>
-    <p data-text="credits3"></p>
-    <a class="button" href="https://github.com/Gitnameb/fast-dl/issues/new" rel="noopener noreferrer" data-text="contact"></a>
-  </section>
-  <section id="thanks" hidden>
-    <h2 data-text="thanks"></h2>
     <ul id="authors"></ul>
+    <a class="button" data-link="/issues" data-text="contact"></a>
   </section>
   <footer data-text="footer"></footer>
-  <noscript>Files for my server. They are free, and belong to those who made them.</noscript>
+  <noscript>Files that games download when joining a server. They are free, and belong to those who made them.</noscript>
 </main>
 <script src="content.js"></script>
 <script src="page.js"></script>

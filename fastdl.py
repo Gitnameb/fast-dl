@@ -3,6 +3,7 @@
 
     ./fastdl.py add FOLDER --game cstrike --name "My map" --author "Who made it" --link https://...
     ./fastdl.py credit ID --author "Who made it" --link https://...
+    ./fastdl.py pack FOLDER_OR_FILE...        only compresses, next to the original ones
     ./fastdl.py check
     ./fastdl.py list ID
     ./fastdl.py remove ID        or --all, to start empty
@@ -16,6 +17,7 @@ ID is the one in content.js. The page only shows the authors.
 import argparse
 import bz2
 import json
+import os
 import re
 import struct
 import sys
@@ -98,6 +100,30 @@ def add(options):
     if not options.author:
         print("It has no author yet: ./fastdl.py credit", name, '--author "…" --link https://…')
     return check()
+
+
+def pack(options):
+    """Wherever they are, without adding them to this FastDL."""
+    missing = [p for p in options.paths if not p.exists()]
+    if missing:
+        sys.exit(f"It does not exist: {missing[0]}")
+    files = {f for p in options.paths for f in (p.rglob("*") if p.is_dir() else [p])}
+    files = sorted(f for f in files if f.is_file() and not f.is_symlink() and f.suffix.lower() not in {".bz2", ".zip", ".rar", ".7z", ".part"})
+
+    def compress(file):
+        target = file.with_name(f"{file.name}.bz2")
+        if target.exists() and target.stat().st_mtime >= file.stat().st_mtime:
+            return None
+        # With its name once it is complete: one cut short would reach the players.
+        part = file.with_name(f"{file.name}.bz2.part")
+        part.write_bytes(bz2.compress(file.read_bytes(), 9))
+        os.replace(part, target)
+        return file.stat().st_size, target.stat().st_size
+
+    with ThreadPoolExecutor() as pool:
+        done = [sizes for sizes in pool.map(compress, files) if sizes]
+    before, after = (sum(s[i] for s in done) / 1e6 for i in (0, 1))
+    print(f"{len(done)} files compressed, from {before:.1f} to {after:.1f} MB. {len(files) - len(done)} already were")
 
 
 def credit(options):
@@ -320,6 +346,9 @@ def main():
     command.add_argument("--link", default="")
     command.add_argument("--replace", action="store_true")
     command.set_defaults(run=add)
+    command = commands.add_parser("pack")
+    command.add_argument("paths", type=Path, nargs="+")
+    command.set_defaults(run=pack)
     command = commands.add_parser("credit")
     command.add_argument("id")
     command.add_argument("--author", required=True)

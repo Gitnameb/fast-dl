@@ -24,13 +24,14 @@ Los jugadores descargan solos tus modelos, sonidos y mapas al entrar, sin que lo
 | Orden | Para qué |
 |---|---|
 | `./fastdl.py add` | Comprime un mod, lo pone en su sitio y avisa si falta algo |
+| `./fastdl.py pack CARPETA` | Solo comprime, junto a los originales y sin añadirlos aquí |
 | `./fastdl.py check` | Busca archivos dañados, texturas que faltan y lo que no tiene autor |
 | `./fastdl.py credit ID --author "Nombre" --link https://...` | Pone el autor; sale en la página |
 | `./fastdl.py list ID` | Sus archivos, para la lista de descargas del servidor |
 | `./fastdl.py remove ID` | Lo quita |
 | `./fastdl.py move VIEJA NUEVA` | Cambia una carpeta de sitio, también por dentro de los modelos |
 
-En Windows, escribe `python fastdl.py` en vez de `./fastdl.py`.
+En Windows, escribe `python fastdl.py` en vez de `./fastdl.py`. Para solo comprimir, arrastra carpetas o archivos sobre `pack.bat`.
 
 ### Cambiar la ruta de un modelo sin compilarlo
 
@@ -70,6 +71,8 @@ Sin relación con Valve ni con los dueños de los juegos y personajes.
 
        sv_allowdownload 1
        sv_downloadurl "https://YOUR_NAME.github.io/fast-dl/cstrike/"
+
+To only compress a folder, next to the original files: `./fastdl.py pack FOLDER`. In Windows, drop it on `pack.bat`.
 
 To change the path of a model without compiling it again, also inside of the model and its materials:
 

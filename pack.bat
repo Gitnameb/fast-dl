@@ -1,4 +1,4 @@
 @echo off
-rem Drop folders or files here to compress them, next to the original ones.
+rem Drop a folder here. What has to be uploaded goes in the folder "fast-dl" inside of it.
 python "%~dp0fastdl.py" pack %*
 pause

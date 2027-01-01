@@ -3,7 +3,7 @@
 
     ./fastdl.py add FOLDER --game cstrike --name "My map" --author "Who made it" --link https://...
     ./fastdl.py credit ID --author "Who made it" --link https://...
-    ./fastdl.py pack FOLDER_OR_FILE...        only compresses, next to the original ones
+    ./fastdl.py pack FOLDER        only compresses, in FOLDER/fast-dl
     ./fastdl.py check
     ./fastdl.py list ID
     ./fastdl.py remove ID        or --all, to start empty
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content.js"
 FOLDERS = {"materials", "models", "sound", "particles", "maps"}
 # What a client may download. Plugins and configuration are of the server, and have no place here.
-TYPES = {".vmt", ".vtf", ".mdl", ".vvd", ".vtx", ".phy", ".ani", ".mp3", ".wav", ".pcf", ".bsp"}
+TYPES = {".vmt", ".vtf", ".mdl", ".vvd", ".vtx", ".phy", ".ani", ".mp3", ".wav", ".ogg", ".pcf", ".bsp", ".ttf", ".png", ".jpg"}
 START = "// Written by fastdl.py.\nconst CONTENT = "
 
 
@@ -103,27 +103,58 @@ def add(options):
 
 
 def pack(options):
-    """Wherever they are, without adding them to this FastDL."""
+    """In a folder "fast-dl" inside of each one, with its same folders and only what has to be uploaded. The original ones stay as they are."""
     missing = [p for p in options.paths if not p.exists()]
     if missing:
         sys.exit(f"It does not exist: {missing[0]}")
-    files = {f for p in options.paths for f in (p.rglob("*") if p.is_dir() else [p])}
-    files = sorted(f for f in files if f.is_file() and not f.is_symlink() and f.suffix.lower() not in {".bz2", ".zip", ".rar", ".7z", ".part"})
+    work, skipped, outputs = {}, [], []
+    for path in (p.resolve() for p in options.paths):
+        base = path if path.is_dir() else path.parent
+        output = base / "fast-dl"
+        if output not in outputs:
+            outputs.append(output)
+        for file in sorted(path.rglob("*")) if path.is_dir() else [path]:
+            # Neither what this made before.
+            name = file.relative_to(base)
+            if not file.is_file() or file.is_symlink() or "fast-dl" in name.parts[:-1]:
+                continue
+            packed = file.suffix.lower() == ".bz2"
+            kind = Path(file.stem).suffix.lower() if packed else file.suffix.lower()
+            if kind not in TYPES and not options.all:
+                skipped.append(name)
+            elif not packed:
+                work[output / f"{name}.bz2"] = file
+            elif not file.with_suffix("").exists():
+                # It was already compressed, and its original is not here.
+                work[output / name] = file
 
-    def compress(file):
-        target = file.with_name(f"{file.name}.bz2")
+    def compress(item):
+        target, file = item
         if target.exists() and target.stat().st_mtime >= file.stat().st_mtime:
-            return None
+            return False
+        target.parent.mkdir(parents=True, exist_ok=True)
         # With its name once it is complete: one cut short would reach the players.
-        part = file.with_name(f"{file.name}.bz2.part")
-        part.write_bytes(bz2.compress(file.read_bytes(), 9))
+        part = target.with_name(f"{target.name}.part")
+        data = file.read_bytes()
+        part.write_bytes(data if file.suffix.lower() == ".bz2" else bz2.compress(data, 9))
         os.replace(part, target)
-        return file.stat().st_size, target.stat().st_size
+        return True
 
     with ThreadPoolExecutor() as pool:
-        done = [sizes for sizes in pool.map(compress, files) if sizes]
-    before, after = (sum(s[i] for s in done) / 1e6 for i in (0, 1))
-    print(f"{len(done)} files compressed, from {before:.1f} to {after:.1f} MB. {len(files) - len(done)} already were")
+        done = sum(pool.map(compress, work.items()))
+    print(f"{done} files compressed, {len(work) - done} already were.")
+    for output in outputs:
+        files = [f for f in output.rglob("*") if f.is_file()]
+        if files:
+            print(f"Ready to upload: {output}   {len(files)} files, {sum(f.stat().st_size for f in files) / 1e6:.1f} MB")
+        old = [f.relative_to(output) for f in files if f not in work] if output.parent in [p.resolve() for p in options.paths] else []
+        if old:
+            print("These are from before, and their original is not there anymore:\n  " + "\n  ".join(map(str, old)))
+    big = [t.name for t in work if t.stat().st_size > 100 << 20]
+    if big:
+        print("GitHub does not take them, as they are over 100 MB:\n  " + "\n  ".join(big))
+    if skipped:
+        print("Left out, as they are not for the players. With --all they go too:\n  " + "\n  ".join(map(str, skipped)))
 
 
 def credit(options):
@@ -348,6 +379,7 @@ def main():
     command.set_defaults(run=add)
     command = commands.add_parser("pack")
     command.add_argument("paths", type=Path, nargs="+")
+    command.add_argument("--all", action="store_true", help="also what is not for the players")
     command.set_defaults(run=pack)
     command = commands.add_parser("credit")
     command.add_argument("id")

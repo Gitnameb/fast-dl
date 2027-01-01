@@ -24,14 +24,21 @@ Los jugadores descargan solos tus modelos, sonidos y mapas al entrar, sin que lo
 | Orden | Para qué |
 |---|---|
 | `./fastdl.py add` | Comprime un mod, lo pone en su sitio y avisa si falta algo |
-| `./fastdl.py pack CARPETA` | Solo comprime, junto a los originales y sin añadirlos aquí |
+| `./fastdl.py pack CARPETA` | Solo comprime: deja en `CARPETA/fast-dl` lo que hay que subir |
 | `./fastdl.py check` | Busca archivos dañados, texturas que faltan y lo que no tiene autor |
 | `./fastdl.py credit ID --author "Nombre" --link https://...` | Pone el autor; sale en la página |
 | `./fastdl.py list ID` | Sus archivos, para la lista de descargas del servidor |
 | `./fastdl.py remove ID` | Lo quita |
 | `./fastdl.py move VIEJA NUEVA` | Cambia una carpeta de sitio, también por dentro de los modelos |
 
-En Windows, escribe `python fastdl.py` en vez de `./fastdl.py`. Para solo comprimir, arrastra carpetas o archivos sobre `pack.bat`.
+En Windows, escribe `python fastdl.py` en vez de `./fastdl.py`.
+
+### Solo comprimir, para cualquier FastDL
+
+    ./fastdl.py pack CARPETA
+
+Crea `CARPETA/fast-dl` con las mismas subcarpetas y **solo lo comprimido**, listo para subir; los originales no se tocan. Si repites, solo comprime lo que cambió. Deja fuera lo que
+no es para los jugadores, como `.cfg` y plugins, donde puede haber contraseñas. En Windows basta con arrastrar la carpeta sobre `pack.bat`, que falta probar allí.
 
 ### Cambiar la ruta de un modelo sin compilarlo
 
@@ -39,7 +46,7 @@ Un modelo lleva escrita por dentro su ruta y la de sus texturas: si solo mueves 
 
     ./fastdl.py move left4dead2/models/player/custom_player/foxhound left4dead2/models/mi_servidor/bailes --dry-run
 
-Con `--dry-run` solo enseña lo que haría. Después hay que poner la ruta nueva en los plugins y listas de tu servidor, y probarlo en el juego. Usa una carpeta con un nombre tuyo:
+Con `--dry-run` solo enseña lo que haría. Después hay que poner la ruta nueva en los plugins y listas de tu servidor, y probarlo en el juego: `move` está comprobado con cientos de modelos de Left 4 Dead 2, pero todavía no jugando. Usa una carpeta con un nombre tuyo:
 si dos servidores tienen un archivo distinto en la misma ruta, el jugador se queda con el primero que descargó.
 
 GitHub no admite archivos de más de 100 MB, y Pages tiene límites: 1 GB en total y unos 100 GB de descargas al mes.
@@ -72,13 +79,13 @@ Sin relación con Valve ni con los dueños de los juegos y personajes.
        sv_allowdownload 1
        sv_downloadurl "https://YOUR_NAME.github.io/fast-dl/cstrike/"
 
-To only compress a folder, next to the original files: `./fastdl.py pack FOLDER`. In Windows, drop it on `pack.bat`.
+To only compress, for any FastDL: `./fastdl.py pack FOLDER` makes `FOLDER/fast-dl` with the same folders and only the compressed files, ready to upload. In Windows, drop the folder on `pack.bat`.
 
 To change the path of a model without compiling it again, also inside of the model and its materials:
 
     ./fastdl.py move left4dead2/models/old/folder left4dead2/models/my_server/folder --dry-run
 
-`--dry-run` only shows what it would do. Afterwards, put the new path in the plugins and lists of your server, and try it in the game.
+`--dry-run` only shows what it would do. Afterwards, put the new path in the plugins and lists of your server, and try it in the game: `move` was checked with hundreds of models of Left 4 Dead 2, but not playing yet. `pack.bat` was not tried in Windows yet either.
 
 `./fastdl.py --help` explains the rest. It needs Python 3 and nothing else; in Windows, write `python fastdl.py`. GitHub takes files of up to 100 MB; Pages, 1 GB in total and about 100 GB of downloads a month.
 

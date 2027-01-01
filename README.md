@@ -28,6 +28,18 @@ Los jugadores descargan solos tus modelos, sonidos y mapas al entrar, sin que lo
 | `./fastdl.py credit ID --author "Nombre" --link https://...` | Pone el autor; sale en la página |
 | `./fastdl.py list ID` | Sus archivos, para la lista de descargas del servidor |
 | `./fastdl.py remove ID` | Lo quita |
+| `./fastdl.py move VIEJA NUEVA` | Cambia una carpeta de sitio, también por dentro de los modelos |
+
+En Windows, escribe `python fastdl.py` en vez de `./fastdl.py`.
+
+### Cambiar la ruta de un modelo sin compilarlo
+
+Un modelo lleva escrita por dentro su ruta y la de sus texturas: si solo mueves la carpeta, sale **ERROR** o sin texturas. `move` cambia las dos cosas, y los materiales:
+
+    ./fastdl.py move left4dead2/models/player/custom_player/foxhound left4dead2/models/mi_servidor/bailes --dry-run
+
+Con `--dry-run` solo enseña lo que haría. Después hay que poner la ruta nueva en los plugins y listas de tu servidor, y probarlo en el juego. Usa una carpeta con un nombre tuyo:
+si dos servidores tienen un archivo distinto en la misma ruta, el jugador se queda con el primero que descargó.
 
 GitHub no admite archivos de más de 100 MB, y Pages tiene límites: 1 GB en total y unos 100 GB de descargas al mes.
 
@@ -59,7 +71,13 @@ Sin relación con Valve ni con los dueños de los juegos y personajes.
        sv_allowdownload 1
        sv_downloadurl "https://YOUR_NAME.github.io/fast-dl/cstrike/"
 
-`./fastdl.py --help` explains the rest. It needs Python 3 and nothing else. GitHub takes files of up to 100 MB; Pages, 1 GB in total and about 100 GB of downloads a month.
+To change the path of a model without compiling it again, also inside of the model and its materials:
+
+    ./fastdl.py move left4dead2/models/old/folder left4dead2/models/my_server/folder --dry-run
+
+`--dry-run` only shows what it would do. Afterwards, put the new path in the plugins and lists of your server, and try it in the game.
+
+`./fastdl.py --help` explains the rest. It needs Python 3 and nothing else; in Windows, write `python fastdl.py`. GitHub takes files of up to 100 MB; Pages, 1 GB in total and about 100 GB of downloads a month.
 
 **The files belong to those who made them.** Here they are free: they are not sold, and nobody is charged for using them. If something is yours and you want credit or to have it
 taken down, [tell us](../../issues). Before publishing the work of others in your fork, see whether they allow it: that it is free does not mean having permission.

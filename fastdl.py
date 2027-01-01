@@ -6,9 +6,12 @@
     ./fastdl.py check
     ./fastdl.py list ID
     ./fastdl.py remove ID        or --all, to start empty
+    ./fastdl.py move left4dead2/models/old/folder left4dead2/models/new/folder
 
 FOLDER is the mod already unpacked, with materials/, models/, sound/ or maps/ inside. Its files are compressed and go in the folder of the
-game, which is named as the one of its server: cstrike, left4dead2, tf, garrysmod... The original ones are not touched. ID is the one in content.js. The page only shows the authors.
+game, which is named as the one of its server: cstrike, left4dead2, tf, garrysmod... The original ones are not touched. "move" also changes the paths that are inside of the models and materials, so there is no need to compile them again.
+
+ID is the one in content.js. The page only shows the authors.
 """
 import argparse
 import bz2
@@ -16,6 +19,7 @@ import json
 import re
 import struct
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -77,8 +81,10 @@ def add(options):
     taken = [t for t in new if (ROOT / game / f"{t}.bz2").exists()]
     if taken and not options.replace:
         sys.exit("Already here. With --replace they are changed:\n  " + "\n  ".join(taken))
-    for target, file in new.items():
-        packed = bz2.compress(file.read_bytes(), 9)
+    # Several at once, one for each processor.
+    with ThreadPoolExecutor() as pool:
+        results = list(pool.map(lambda file: bz2.compress(file.read_bytes(), 9), new.values()))
+    for target, packed in zip(new, results):
         if len(packed) > 95 << 20:
             sys.exit(f"{target} is too big: GitHub takes up to 100 MB for each file")
         output = ROOT / game / f"{target}.bz2"
@@ -102,6 +108,134 @@ def credit(options):
 
 def text_at(data, place):
     return data[place:data.index(b"\0", place)].decode("latin1")
+
+
+def text_places(data):
+    """Where a model keeps its paths: (position of the number that tells where the text is, what that number counts from)."""
+    def number(place):
+        return struct.unpack_from("<i", data, place)[0]
+    places = [(number(208) + 64 * i, number(208) + 64 * i) for i in range(number(204))]  # Materials
+    places += [(number(216) + 4 * i, 0) for i in range(number(212))]  # Their folders
+    places += [(number(340) + 8 * i + 4, number(340) + 8 * i) for i in range(number(336))]  # Models that it includes
+    places += [(348, 0)] if number(352) > 0 else []  # Its .ani
+    places += [(number(400) + 20, number(400))] if number(400) > 0 else []  # Its name again, the one that the game reads first
+    return [(place, base) for place, base in places if number(place)]
+
+
+def path_pattern(path):
+    """Finds the path in any of the ways in which the game takes it, and not as a part of another one."""
+    return re.compile(rb"(?<![\w.-])" + rb"[\\/]+".join(re.escape(p.encode()) for p in path.split("/")) + rb"(?![\w.-])", re.I)
+
+
+def change_path(text, pattern, new):
+    def write(found):
+        return new.replace("/", "\\" if b"\\" in found[0] or b"/" not in found[0] and b"\\" in text else "/").encode()
+    return pattern.sub(write, text)
+
+
+def change_model(data, pattern, new):
+    """The model with its paths changed. Longer ones do not fit where they were, so they go at the end. And how many it could not change."""
+    result, known = bytearray(data), []
+    name = data[12:76].split(b"\0")[0]
+    known.append((12, 12 + len(name)))
+    changed = change_path(name, pattern, new)
+    if len(changed) > 63:
+        raise ValueError(f"the new path is too long: {changed.decode('latin1')} has {len(changed)} letters, and 63 fit")
+    result[12:76] = changed.ljust(64, b"\0")
+    if data[:4] == b"IDST":
+        if struct.unpack_from("<i", data, 76)[0] != len(data):
+            raise ValueError("it does not have the size that it tells")
+        for place, base in text_places(data):
+            start = base + struct.unpack_from("<i", data, place)[0]
+            text = data[start:data.index(b"\0", start)]
+            known.append((start, start + len(text)))
+            changed = change_path(text, pattern, new)
+            if changed != text:
+                struct.pack_into("<i", result, place, len(result) - base)
+                result += changed + b"\0"
+        if len(result) != len(data):
+            result += bytes(-len(result) % 16)
+            struct.pack_into("<i", result, 76, len(result))
+    missed = sum(not any(a <= found.start() < b for a, b in known) for found in pattern.finditer(data))
+    return bytes(result), missed
+
+
+def move(options):
+    """In memory first: nothing is written if anything cannot be done."""
+    def split(path):
+        path = path.replace("\\", "/").strip("/").lower()
+        if Path(path).is_absolute() or not re.fullmatch(r"[a-z0-9_]+(/[a-z0-9_ .-]+)+", path) or ".." in path.split("/"):
+            sys.exit(f"Write it as GAME/models/folder: {path}")
+        game, rest = path.split("/", 1)
+        top = next((t for t in ("materials/models/", "models/", "materials/", "sound/") if rest.startswith(t)), None)
+        if top is None or rest == top.strip("/"):
+            sys.exit(f"It has to be a folder inside of models, materials or sound: {path}")
+        return game, top, rest.removeprefix(top)
+    (game, top, old), (new_game, new_top, new) = split(options.old), split(options.new)
+    if (game, top) != (new_game, new_top):
+        sys.exit("It can only move inside of the same game and of the same kind of folder")
+    if old == new:
+        sys.exit("It is the same folder")
+    # A model and its materials go together.
+    tops = ("models/", "materials/models/") if top in ("models/", "materials/models/") else (top,)
+    files = sorted((ROOT / game).rglob("*.bz2"))
+    moves = {f: ROOT / game / t / new / f.relative_to(ROOT / game / t / old) for t in tops for f in files if (ROOT / game / t / old) in f.parents}
+    if not moves:
+        sys.exit(f"There is nothing in {options.old}")
+    # Not among others either: afterwards, nobody would know which was whose.
+    taken = [f for f in files if f not in moves and any(ROOT / game / t / new in f.parents for t in tops)]
+    if taken:
+        sys.exit(f"There is already something there: {taken[0].relative_to(ROOT)}")
+    pattern, changes, notes = path_pattern(old), {}, []
+    for file in files:
+        path, data = file.relative_to(ROOT).as_posix(), bz2.decompress(file.read_bytes())
+        changed = data
+        try:
+            if path.endswith(".vmt.bz2"):
+                changed = change_path(data, pattern, new)
+            elif path.endswith((".mdl.bz2", ".ani.bz2")) and top != "sound/":
+                changed, missed = change_model(data, pattern, new)
+                if missed:
+                    notes.append(f"{path} names the old folder in {missed} more places, which were not changed")
+            elif pattern.search(data):
+                notes.append(f"{path} names the old folder, and was not changed")
+        except (ValueError, struct.error) as error:
+            sys.exit(f"Nothing was moved. {path}: {error}")
+        if changed != data:
+            changes[file] = bz2.compress(changed, 9)
+    for file, target in moves.items():
+        print(f"{file.relative_to(ROOT).as_posix()}\n  -> {target.relative_to(ROOT).as_posix()}")
+    print(f"{len(moves)} files moved, {len(changes)} changed inside" + (". This was only a trial" if options.dry_run else ""))
+    if notes:
+        print("Look at these:\n  " + "\n  ".join(notes))
+    if options.dry_run:
+        return 0
+    items = load()
+    before = [(item, files_of(item)) for item in items]
+    for file, packed in changes.items():
+        file.write_bytes(packed)
+    # Out of the way first, in case that one folder is inside of the other.
+    for file in moves:
+        file.rename(file.with_name(file.name + ".moving"))
+    for file, target in moves.items():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        file.with_name(file.name + ".moving").rename(target)
+        clean(file)
+    for item, had in before:
+        for t in tops:
+            item["paths"] = [re.sub(f"^{re.escape(f'{game}/{t}{old}')}(?=/|$)", lambda _: f"{game}/{t}{new}", p) for p in item["paths"]]
+        item["paths"] += sorted(f.relative_to(ROOT).as_posix() for f in {moves.get(f, f) for f in had} - set(files_of(item)))
+    save(items)
+    print(f"Plugins and lists of the server that have the old path need the new one: {old} -> {new}")
+    return check()
+
+
+def clean(file):
+    """The folders that were left empty."""
+    for folder in file.parents:
+        if folder == ROOT or any(folder.iterdir()):
+            break
+        folder.rmdir()
 
 
 def check(_=None):
@@ -170,10 +304,7 @@ def remove(options):
     kept = {f for item in left for f in files_of(item)}
     for file in {f for item in gone for f in files_of(item)} - kept:
         file.unlink()
-        for folder in file.parents:
-            if folder == ROOT or any(folder.iterdir()):
-                break
-            folder.rmdir()
+        clean(file)
     save(left)
     print("Removed:", ", ".join(i["name"] for i in gone) or "nothing")
 
@@ -202,6 +333,11 @@ def main():
     command.add_argument("id", nargs="?")
     command.add_argument("--all", action="store_true")
     command.set_defaults(run=remove)
+    command = commands.add_parser("move")
+    command.add_argument("old")
+    command.add_argument("new")
+    command.add_argument("--dry-run", action="store_true", help="only tell what it would do")
+    command.set_defaults(run=move)
     options = parser.parse_args()
     return options.run(options)
 
